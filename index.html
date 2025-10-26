@@ -1,0 +1,159 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>忘记密码 - 研途导航 Graduate Journey</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    .card{ background: rgba(255,255,255,.82); }
+    .fade-in{ animation: fadeIn .25s ease-out both }
+    @keyframes fadeIn{ from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:translateY(0)} }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-center items-center bg-gradient-to-br from-indigo-50 to-slate-100 relative overflow-hidden">
+
+  <!-- 背景装饰圆 -->
+  <div class="absolute top-8 right-8 w-56 h-56 bg-indigo-300/30 rounded-full blur-2xl"></div>
+  <div class="absolute bottom-12 left-8 w-40 h-40 bg-purple-300/30 rounded-full blur-2xl"></div>
+
+  <!-- LOGO -->
+  <div class="absolute top-10 left-16 flex items-center space-x-3">
+    <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-500 grid place-content-center text-white font-bold text-lg">研</div>
+    <div>
+      <div class="font-semibold text-gray-800">研途导航</div>
+      <div class="text-xs text-gray-500">Graduate Journey</div>
+    </div>
+  </div>
+
+  <!-- 返回登录 -->
+  <a href="index.html" class="absolute top-10 right-16 text-sm text-gray-600 hover:text-indigo-600 transition">返回登录</a>
+
+  <!-- 主体卡片 -->
+  <div class="card backdrop-blur-xl border border-gray-200 shadow-xl rounded-2xl w-full max-w-md p-8 text-center fade-in">
+    <h2 class="text-2xl font-bold text-gray-800 mb-2">重置密码</h2>
+    <p class="text-gray-500 text-sm mb-6">请输入您的注册邮箱或手机号以重置密码</p>
+
+    <form class="space-y-4 text-left" onsubmit="return false;">
+      <div>
+        <label class="text-sm text-gray-700">手机号 / 邮箱</label>
+        <input type="text" id="account" class="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-400 outline-none" placeholder="请输入注册手机号或邮箱" />
+      </div>
+      <div class="flex items-center space-x-2">
+        <div class="flex-1">
+          <label class="text-sm text-gray-700">验证码</label>
+          <input type="text" id="code" class="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-400 outline-none" placeholder="输入验证码" />
+        </div>
+        <button type="button" id="getCode" class="mt-5 px-4 py-2 rounded-lg bg-gradient-to-r from-indigo-500 to-fuchsia-500 text-white text-sm shadow hover:opacity-90">获取验证码</button>
+      </div>
+      <div>
+        <label class="text-sm text-gray-700">新密码</label>
+        <div class="relative">
+          <input type="password" id="newPwd" class="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-400 outline-none pr-10" placeholder="请输入新密码" />
+          <button type="button" id="toggleA" class="absolute right-3 top-[14px] text-gray-400 hover:text-gray-600"><i class="fa-regular fa-eye"></i></button>
+        </div>
+      </div>
+      <div>
+        <label class="text-sm text-gray-700">确认密码</label>
+        <div class="relative">
+          <input type="password" id="confirmPwd" class="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-400 outline-none pr-10" placeholder="请再次输入新密码" />
+          <button type="button" id="toggleB" class="absolute right-3 top-[14px] text-gray-400 hover:text-gray-600"><i class="fa-regular fa-eye"></i></button>
+        </div>
+      </div>
+      <button type="button" id="resetBtn" class="w-full mt-4 py-2.5 rounded-lg bg-gradient-to-r from-indigo-500 to-fuchsia-500 text-white font-medium shadow hover:opacity-95 transition">
+        重置密码
+      </button>
+      <p id="tip" class="hidden text-sm mt-2"></p>
+    </form>
+  </div>
+
+  <!-- 成功弹窗 -->
+  <div id="successModal" class="fixed inset-0 hidden bg-black/40 backdrop-blur-sm items-center justify-center">
+    <div class="w-[90%] max-w-md bg-white rounded-2xl shadow-2xl p-6 text-center">
+      <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 grid place-content-center mx-auto mb-3">
+        <i class="fa-solid fa-check text-xl"></i>
+      </div>
+      <h3 class="text-lg font-semibold text-gray-800">密码重置成功</h3>
+      <p class="text-gray-500 text-sm mt-1">系统已更新您的登录密码</p>
+      <p class="text-indigo-600 font-medium mt-3"><span id="count">3</span> 秒后将自动返回登录页</p>
+      <div class="mt-4 flex gap-2 justify-center">
+        <a href="index.html" class="px-4 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm">立即返回</a>
+        <button id="stayBtn" class="px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm hover:opacity-95">留在此页</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部导航 -->
+  <div class="absolute bottom-8 text-gray-500 text-sm flex space-x-6">
+    <a href="#" class="hover:text-indigo-600">关于我们</a>
+    <a href="#" class="hover:text-indigo-600">帮助中心</a>
+    <a href="#" class="hover:text-indigo-600">联系客服</a>
+  </div>
+
+  <script>
+    // 简易校验
+    function toast(msg, ok=false){
+      const tip=document.getElementById('tip');
+      tip.textContent=msg;
+      tip.className = 'text-sm mt-2 ' + (ok ? 'text-emerald-600' : 'text-rose-600');
+      tip.classList.remove('hidden');
+    }
+
+    // 显示/隐藏密码
+    function toggle(id, btnId){
+      const el = document.getElementById(id);
+      const btn = document.getElementById(btnId);
+      btn.addEventListener('click', () => {
+        el.type = el.type === 'password' ? 'text' : 'password';
+        btn.innerHTML = el.type === 'password' ? '<i class="fa-regular fa-eye"></i>' : '<i class="fa-regular fa-eye-slash"></i>';
+      });
+    }
+    toggle('newPwd','toggleA'); toggle('confirmPwd','toggleB');
+
+    // 验证码倒计时
+    const getCodeBtn = document.getElementById('getCode');
+    getCodeBtn.addEventListener('click', () => {
+      const acc = document.getElementById('account').value.trim();
+      if(!acc){ toast('请输入手机号或邮箱'); return; }
+      let time = 60;
+      getCodeBtn.disabled = true;
+      getCodeBtn.classList.add('opacity-60','cursor-not-allowed');
+      const timer = setInterval(() => {
+        getCodeBtn.textContent = time + 's';
+        time--;
+        if (time < 0) {
+          clearInterval(timer);
+          getCodeBtn.textContent = '获取验证码';
+          getCodeBtn.disabled = false;
+          getCodeBtn.classList.remove('opacity-60','cursor-not-allowed');
+        }
+      }, 1000);
+      toast('验证码已发送，请注意查收', true);
+    });
+
+    // 重置密码 & 自动跳转
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      const a=document.getElementById('account').value.trim();
+      const c=document.getElementById('code').value.trim();
+      const p=document.getElementById('newPwd').value;
+      const q=document.getElementById('confirmPwd').value;
+      if(!a || !c || !p || !q){ toast('请完整填写信息'); return; }
+      if(p.length < 6){ toast('新密码至少 6 位'); return; }
+      if(p !== q){ toast('两次输入的密码不一致'); return; }
+      // 成功弹窗 + 3 秒自动返回
+      const modal = document.getElementById('successModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      let t=3; const countEl=document.getElementById('count');
+      const interval = setInterval(()=>{
+        t--; countEl.textContent=t;
+        if(t<=0){ clearInterval(interval); window.location.href='index.html'; }
+      },1000);
+      document.getElementById('stayBtn').onclick = () => { clearInterval(interval); modal.classList.add('hidden'); };
+    });
+  </script>
+
+</body>
+</html>
